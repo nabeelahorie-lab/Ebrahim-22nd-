@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy 22nd Birthday, Ebrahim</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #171312;
+      --panel: #241d1b;
+      --paper: #fcf8f2;
+      --paper-shade: #f1e7d8;
+      --ink: #2b211d;
+      --muted: #6f5e56;
+      --gold: #d8b25e;
+      --wax: #8f2d2d;
+      --wax-dark: #5c1717;
+      --env-base: #d8c3a5;
+      --env-dark: #c4ab89;
+      --env-flap: #e5d5be;
+      --wa-teal: #075e54;
+      --wa-bg: #efeae2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top, #2e2420 0%, var(--bg) 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 64px 14px 54px;
+      overflow-x: hidden;
+    }
+
+    .confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
+
+    .hud {
+      position: fixed; top: 14px; left: 14px; right: 14px; z-index: 200;
+      display: flex; justify-content: space-between; gap: 8px; pointer-events: none;
+    }
+    .hud-group { display: flex; gap: 8px; pointer-events: auto; }
+    .pill {
+      background: rgba(252, 248, 242, 0.14); backdrop-filter: blur(10px);
+      border: 1px solid rgba(252, 248, 242, 0.25); color: #fcf8f2;
+      padding: 8px 13px; border-radius: 999px; font-size: 12px; cursor: pointer;
+    }
+    .pill:hover { background: rgba(252, 248, 242, 0.24); }
+
+    .wrap { width: 100%; max-width: 440px; display: flex; flex-direction: column; align-items: center; }
+    .hidden { display: none !important; }
+
+    /* =========================================
+       MINI-SERIES OPENING (ILLUSTRATED SCENE)
+       ========================================= */
+    .series-shell {
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid rgba(216, 178, 94, 0.35);
+      border-radius: 26px;
+      padding: 16px;
+      color: #fcf8f2;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.65);
+    }
+    .series-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; letter-spacing: 1.6px; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 10px;
+    }
+    .series-stage {
+      position: relative; width: 100%; height: 470px; border-radius: 20px;
+      overflow: hidden; background: #191412;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .art-layer {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transform-origin: 62% 45%;
+      transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1), filter 0.8s ease;
+    }
+    .series-stage.ep-1 .art-layer { transform: scale(1.06) translate(2%, 2%); }
+    .series-stage.ep-2 .art-layer { transform: scale(1.18) translate(-11%, -7%); }
+    .series-stage.ep-3 .art-layer { transform: scale(1.14) translate(8%, -4%); }
+
+    .cam-sway {
+      position: absolute; inset: 0; pointer-events: none;
+      animation: sway 5s ease-in-out infinite alternate;
+    }
+    @keyframes sway {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-5px); }
+    }
+
+    .phone-glow {
+      position: absolute; left: 53%; top: 45%; width: 58px; height: 34px;
+      border-radius: 10px; border: 2px solid var(--gold);
+      box-shadow: 0 0 18px rgba(216, 178, 94, 0.85);
+      opacity: 0; pointer-events: none;
+    }
+    .series-stage.ep-1 .phone-glow { opacity: 1; animation: buzzBox 0.14s infinite; }
+
+    .cal-ring {
+      position: absolute; right: 11.5%; top: 20.5%; width: 46px; height: 36px;
+      border: 3px solid #c92a2a; border-radius: 52% 48% 55% 45%;
+      transform: rotate(-8deg) scale(0); opacity: 0; pointer-events: none;
+      transition: transform 0.65s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s ease;
+    }
+    .series-stage.ep-2 .cal-ring { transform: rotate(-8deg) scale(1.08); opacity: 1; }
+
+    .plane-overlay {
+      position: absolute; right: 14%; top: 10%; font-size: 24px;
+      opacity: 0; pointer-events: none;
+      transition: transform 2.2s ease-in-out, opacity 0.4s ease;
+    }
+    .series-stage.ep-2 .plane-overlay { opacity: 1; transform: translate(18px, -12px) rotate(-14deg); }
+
+    @keyframes buzzBox {
+      0% { transform: translate(-2px, 1px); }
+      50% { transform: translate(2px, -1px); }
+      100% { transform: translate(-1px, -1px); }
+    }
+
+    .samsung-pop {
+      position: absolute; left: 14px; right: 14px; bottom: 14px;
+      background: var(--wa-bg); color: var(--ink);
+      border-radius: 18px; overflow: hidden;
+      box-shadow: 0 18px 38px rgba(0,0,0,0.55);
+      z-index: 15; opacity: 0; transform: translateY(24px);
+      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22,1,0.36,1);
+      pointer-events: none;
+    }
+    .series-stage.ep-3 .samsung-pop { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .wa-head { background: var(--wa-teal); color: #fff; padding: 8px 12px; font-size: 11px; font-weight: 600; display: flex; justify-content: space-between; }
+    .link-btn {
+      width: 100%; background: var(--wa-teal); color: #fff; border: none;
+      padding: 10px; border-radius: 10px; font-weight: 600; font-size: 12px; cursor: pointer; margin-top: 8px;
+    }
+
+    .series-footer {
+      margin-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .series-caption { font-size: 12px; color: #dfd4ca; }
+    .gold-btn {
+      background: var(--gold); color: #191412; border: none;
+      padding: 10px 16px; border-radius: 999px; font-weight: 600; font-size: 12px; cursor: pointer;
+    }
+
+    /* =========================================
+       3D ENVELOPE + BOOK FOLD + INSIDE CARD
+       ========================================= */
+    .env-wrap { position: relative; width: 320px; height: 215px; perspective: 1200px; cursor: pointer; margin: 26px auto; }
+    .env-back { position: absolute; inset: 0; background: var(--env-dark); border-radius: 8px; box-shadow: 0 22px 50px rgba(0,0,0,0.55); }
+    .env-card-peek {
+      position: absolute; left: 14px; right: 14px; top: 14px; bottom: 14px;
+      background: var(--paper); border-radius: 6px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; z-index: 2;
+      transition: transform 0.9s cubic-bezier(0.22,1,0.36,1) 0.35s;
+    }
+    .env-front { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; border-radius: 8px; }
+    .env-left, .env-right, .env-bottom { position: absolute; width: 0; height: 0; border-style: solid; }
+    .env-left { border-width: 108px 0 107px 160px; border-color: transparent transparent transparent var(--env-base); left: 0; top: 0; }
+    .env-right { border-width: 108px 160px 107px 0; border-color: transparent var(--env-base) transparent transparent; right: 0; top: 0; }
+    .env-bottom { border-width: 0 160px 115px 160px; border-color: transparent transparent #decab0 transparent; bottom: 0; left: 0; }
+    .env-flap {
+      position: absolute; top: 0; left: 0; width: 0; height: 0; border-style: solid;
+      border-width: 120px 160px 0 160px; border-color: var(--env-flap) transparent transparent transparent;
+      transform-origin: top center; transition: transform 0.7s ease; z-index: 4;
+    }
+    .wax-seal {
+      position: absolute; top: 96px; left: 50%; transform: translateX(-50%);
+      width: 58px; height: 58px; border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #b63b3b, var(--wax) 62%, var(--wax-dark));
+      color: #f6e2be; font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 20px;
+      display: flex; align-items: center; justify-content: center; z-index: 5;
+      border: 2px solid var(--wax-dark); transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+    .env-wrap.opened .wax-seal { transform: translateX(-50%) scale(1.35) rotate(16deg); opacity: 0; }
+    .env-wrap.opened .env-flap { transform: rotateX(180deg); z-index: 1; }
+    .env-wrap.opened .env-card-peek { transform: translateY(-120px) scale(1.03); }
+
+    .book-scene { width: 100%; perspective: 1800px; }
+    .book-card { position: relative; background: var(--paper); border-radius: 16px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.55); }
+    .book-cover {
+      position: absolute; inset: 0; background: linear-gradient(145deg, #2b231f, #1a1512);
+      color: #fcf8f2; padding: 36px 24px; display: flex; flex-direction: column;
+      align-items: center; justify-content: space-between; text-align: center;
+      transform-origin: left center; transition: transform 1.05s cubic-bezier(0.25,1,0.35,1);
+      backface-visibility: hidden; z-index: 10; cursor: pointer;
+    }
+    .book-cover.flipped { transform: rotateY(-165deg); pointer-events: none; }
+    .book-cover h1 { font-family: 'Cormorant Garamond', serif; font-size: 42px; line-height: 1.05; }
+    .book-cover h1 span { display: block; font-style: italic; color: var(--gold); font-size: 32px; margin-top: 6px; }
+
+    .card-body { padding: 24px 18px 34px; display: flex; flex-direction: column; gap: 22px; }
+    .section-box { background: var(--paper-shade); border-radius: 16px; padding: 18px 14px; border: 1px solid rgba(176,125,98,0.22); }
+    .section-box h2 { font-family: 'Cormorant Garamond', serif; font-size: 28px; text-align: center; }
+
+    .cake-viewport { width: 100%; height: 215px; perspective: 900px; display: flex; align-items: center; justify-content: center; cursor: grab; touch-action: none; }
+    .cake-3d { position: relative; width: 156px; height: 112px; transform-style: preserve-3d; transform: rotateX(18deg) rotateY(-24deg); }
+    .cake-layer { position: absolute; left: 0; right: 0; bottom: 0; height: 78px; border-radius: 18px 18px 12px 12px; background: linear-gradient(180deg,#f5ebe0 0%,#f5ebe0 26%,#5c3e31 26%,#452d23 100%); box-shadow: 0 14px 28px rgba(0,0,0,0.25); }
+    .cake-candles { position: absolute; top: -34px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; }
+    .candle { width: 8px; height: 34px; background: #fff4e2; border-radius: 3px; position: relative; }
+    .flame { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); width: 10px; height: 16px; border-radius: 50% 50% 35% 35%; background: radial-gradient(ellipse at bottom,#fff7b2 15%,#ffaa00 60%,#f94144 100%); animation: flk 0.15s infinite alternate; }
+    .flame.out { opacity: 0; animation: none; }
+    @keyframes flk { from { transform: translateX(-50%) rotate(-4deg); } to { transform: translateX(-50%) rotate(4deg); } }
+
+    .polaroid { background: #fff; padding: 10px 10px 26px; border-radius: 4px; box-shadow: 0 10px 22px rgba(0,0,0,0.12); margin-top: 14px; }
+    .polaroid img { width: 100%; height: 205px; object-fit: cover; background: #e8dfd4; display: block; }
+    .polaroid span { display: block; font-family: 'Caveat', cursive; font-size: 20px; text-align: center; margin-top: 8px; color: #4a3c36; }
+
+    .seal-letter-btn { width: 72px; height: 72px; border-radius: 50%; margin: 12px auto; border: 2px solid var(--wax-dark); background: radial-gradient(circle at 32% 28%,#b63b3b,var(--wax) 62%,var(--wax-dark)); color: #f6e2be; font-family: 'Cormorant Garamond',serif; font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .letter-paper { display: none; background: #fff; border-radius: 10px; padding: 18px; line-height: 1.8; font-size: 14.5px; white-space: pre-line; border: 1px solid #e6d7c5; }
+    .letter-paper.open { display: block; }
+    .sign { font-family: 'Caveat',cursive; font-size: 26px; color: var(--wax); text-align: right; margin-top: 14px; }
+    .btn-row { display: flex; gap: 8px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+    .dark-btn { background: var(--ink); color: var(--paper); border: none; padding: 9px 16px; border-radius: 999px; font-size: 12px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <canvas class="confetti-canvas" id="confettiCanvas"></canvas>
+
+  <audio id="storyAudio" loop preload="auto"><source src="carousel.mp3" type="audio/mpeg" /></audio>
+  <audio id="cardAudio" loop preload="auto"><source src="butterflies.mp3" type="audio/mpeg" /></audio>
+
+  <div class="hud">
+    <div class="hud-group">
+      <button class="pill" id="replayBtn">↺ Story</button>
+      <button class="pill" id="skipBtn">Card →</button>
+    </div>
+    <div class="hud-group">
+      <button class="pill" id="autoBtn">▶ Auto: On</button>
+      <button class="pill" id="musicBtn">🔇 Audio</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- SHORT STORY OPENING USING YOUR UPLOADED ILLUSTRATION -->
+    <section class="series-shell" id="seriesSection">
+      <div class="series-bar">
+        <span id="epLabel">EP. 01 • PHONE BUZZ</span>
+        <span>CAPE TOWN → VIETNAM</span>
+      </div>
+
+      <div class="series-stage ep-1" id="seriesStage">
+        <div class="cam-sway">
+          <img class="art-layer" src="story-couple.jpg" alt="Nabeelah and Ebrahim illustrated story" onerror="this.style.background='#3a2d28'" />
+        </div>
+        <div class="phone-glow"></div>
+        <div class="cal-ring"></div>
+        <div class="plane-overlay">✈️</div>
+
+        <div class="samsung-pop" id="samsungPop">
+          <div class="wa-head"><span>Samsung Unlocked • Ebrahim</span><span>WhatsApp</span></div>
+          <div style="padding:10px;font-size:11px;">
+            <div><strong>Nabeelah</strong> sent your 22nd birthday card</div>
+            <button class="link-btn" id="openEnvelopeBtn">Tap Link to Open Card</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="series-footer">
+        <div class="series-caption" id="seriesCaption">iPhone buzzes on 15 January 2027</div>
+        <button class="gold-btn" id="nextEpBtn">Next →</button>
+      </div>
+    </section>
+
+    <!-- 3D ENVELOPE -->
+    <section class="hidden" id="envelopeSection">
+      <div style="text-align:center;color:#e6dfd5;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;">Tap the wax seal to slide the card out</div>
+      <div class="env-wrap" id="envelope">
+        <div class="env-back"></div>
+        <div class="env-card-peek">
+          <strong style="font-family:'Cormorant Garamond',serif;font-size:22px;">Happy 22nd, Ebrahim</strong>
+          <span style="font-family:'Caveat',cursive;font-size:19px;color:var(--wax);">Cape Town → Vietnam</span>
+        </div>
+        <div class="env-front">
+          <div class="env-left"></div><div class="env-right"></div><div class="env-bottom"></div>
+        </div>
+        <div class="env-flap"></div>
+        <div class="wax-seal">22</div>
+      </div>
+    </section>
+
+    <!-- 3D BOOK FOLD + INSIDE CARD -->
+    <section class="book-scene hidden" id="bookSection">
+      <div class="book-card">
+        <div class="book-cover" id="bookCover">
+          <span style="font-size:11px;letter-spacing:2.2px;text-transform:uppercase;color:var(--gold);">Flip Cover</span>
+          <h1>Happy Birthday<span>Twenty-Two</span></h1>
+          <button class="gold-btn" id="flipOpenBtn">Open Card</button>
+        </div>
+
+        <div class="card-body">
+          <div class="section-box">
+            <h2>POV 3D Cake</h2>
+            <p style="text-align:center;font-size:12px;color:var(--muted);margin:4px 0 8px;">Drag to rotate • Tap or blow to extinguish</p>
+            <div class="cake-viewport" id="cakeViewport">
+              <div class="cake-3d" id="cake3d">
+                <div class="cake-candles">
+                  <div class="candle"><div class="flame"></div></div>
+                  <div class="candle"><div class="flame"></div></div>
+                  <div class="candle"><div class="flame"></div></div>
+                  <div class="candle"><div class="flame"></div></div>
+                  <div class="candle"><div class="flame"></div></div>
+                </div>
+                <div class="cake-layer"></div>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="dark-btn" id="blowBtn">Blow Candles</button>
+              <button class="dark-btn" id="relightBtn">Relight</button>
+            </div>
+          </div>
+
+          <div class="section-box">
+            <h2>Us</h2>
+            <div class="polaroid"><img src="photo1.jpg" alt="Memory 1" onerror="this.style.background='#e6ddd2'" /><span>Memory 1</span></div>
+            <div class="polaroid"><img src="photo2.jpg" alt="Memory 2" onerror="this.style.background='#e6ddd2'" /><span>Memory 2</span></div>
+            <div class="polaroid"><img src="photo3.jpg" alt="Memory 3" onerror="this.style.background='#e6ddd2'" /><span>Memory 3</span></div>
+          </div>
+
+          <div class="section-box" style="text-align:center;">
+            <h2>Your Letter</h2>
+            <button class="seal-letter-btn" id="letterSeal">♥</button>
+            <div class="letter-paper" id="letterPaper">My dearest Ebrahim,
+
+Happy 22nd birthday. Even across the miles from Cape Town to Vietnam, you are always on my mind.
+
+(Write your long birthday message here before uploading to Netlify Drop.)
+              <div class="sign">Love always,<br>Nabeelah</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let actx = null;
+    function audio() {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      return actx;
+    }
+    function fx(freq, dur, delay = 0, type = 'sine', vol = 0.14) {
+      try {
+        const c = audio(), o = c.createOscillator(), g = c.createGain();
+        o.type = type; o.frequency.value = freq;
+        const t = c.currentTime + delay;
+        g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.03);
+      } catch {}
+    }
+    const sfx = {
+      iphone: () => { fx(180,0.08,0,'triangle',0.12); fx(1046,0.16,0.14,'sine',0.14); },
+      send: () => { fx(340,0.25,0,'triangle',0.12); fx(580,0.45,0.2,'sine',0.1); },
+      samsung: () => { fx(587,0.12,0,'triangle',0.14); fx(880,0.22,0.1,'triangle',0.14); },
+      seal: () => { fx(210,0.14,0,'triangle',0.24); fx(65,0.18,0.05,'sine',0.2); },
+      chime: () => [523,659,784,1046].forEach((f,i)=>fx(f,0.45,i*0.08,'sine',0.16))
+    };
+
+    const storyAudio = document.getElementById('storyAudio');
+    const cardAudio = document.getElementById('cardAudio');
+    const musicBtn = document.getElementById('musicBtn');
+    let audioEnabled = false, mode = 'series';
+
+    function syncAudio() {
+      storyAudio.pause(); cardAudio.pause();
+      if (!audioEnabled) { musicBtn.textContent = '🔇 Audio'; return; }
+      const target = mode === 'series' ? storyAudio : cardAudio;
+      target.volume = 0.55; target.play().catch(()=>{});
+      musicBtn.textContent = mode === 'series' ? '🔊 Carousel' : '🔊 Butterflies';
+    }
+    musicBtn.addEventListener('click', () => { audioEnabled = !audioEnabled; syncAudio(); });
+
+    const stage = document.getElementById('seriesStage');
+    const labels = ['EP. 01 • PHONE BUZZ', 'EP. 02 • 15 JAN & FLIGHT', 'EP. 03 • SAMSUNG UNLOCK'];
+    const caps = [
+      'iPhone buzzes as Nabeelah checks Ebrahim’s birthday',
+      '15 January circled • plane heads to Vietnam',
+      'Samsung unlocks — tap the link to open'
+    ];
+    let epIdx = 0, autoPlay = true, autoTimer = null;
+
+    function showEp(i) {
+      epIdx = i;
+      stage.classList.remove('ep-1', 'ep-2', 'ep-3');
+      stage.classList.add(`ep-${i + 1}`);
+      document.getElementById('epLabel').textContent = labels[i];
+      document.getElementById('seriesCaption').textContent = caps[i];
+      if (i === 0) sfx.iphone();
+      if (i === 1) sfx.send();
+      if (i === 2) sfx.samsung();
+
+      clearTimeout(autoTimer);
+      if (autoPlay && mode === 'series') {
+        autoTimer = setTimeout(() => {
+          if (epIdx < 2) showEp(epIdx + 1);
+          else goEnvelope();
+        }, 4200);
+      }
+    }
+
+    document.getElementById('autoBtn').addEventListener('click', function () {
+      autoPlay = !autoPlay;
+      this.textContent = autoPlay ? '▶ Auto: On' : '❚❚ Auto: Off';
+      showEp(epIdx);
+    });
+    document.getElementById('nextEpBtn').addEventListener('click', () => {
+      audioEnabled = true;
+      if (epIdx < 2) showEp(epIdx + 1);
+      else goEnvelope();
+    });
+
+    function goEnvelope() {
+      clearTimeout(autoTimer); sfx.seal(); mode = 'card'; syncAudio();
+      document.getElementById('seriesSection').classList.add('hidden');
+      document.getElementById('envelopeSection').classList.remove('hidden');
+    }
+    document.getElementById('openEnvelopeBtn').addEventListener('click', goEnvelope);
+    document.getElementById('skipBtn').addEventListener('click', goEnvelope);
+    document.getElementById('replayBtn').addEventListener('click', () => {
+      mode = 'series';
+      document.getElementById('envelopeSection').classList.add('hidden');
+      document.getElementById('bookSection').classList.add('hidden');
+      document.getElementById('seriesSection').classList.remove('hidden');
+      showEp(0); syncAudio();
+    });
+
+    const envelope = document.getElementById('envelope');
+    let envOpened = false;
+    envelope.addEventListener('click', () => {
+      if (envOpened) return; envOpened = true;
+      sfx.seal(); envelope.classList.add('opened');
+      setTimeout(() => {
+        document.getElementById('envelopeSection').classList.add('hidden');
+        document.getElementById('bookSection').classList.remove('hidden');
+      }, 1200);
+    });
+
+    const bookCover = document.getElementById('bookCover');
+    document.getElementById('flipOpenBtn').addEventListener('click', (e) => { e.stopPropagation(); sfx.seal(); bookCover.classList.add('flipped'); });
+    bookCover.addEventListener('click', () => { sfx.seal(); bookCover.classList.add('flipped'); });
+
+    const cakeViewport = document.getElementById('cakeViewport'), cake3d = document.getElementById('cake3d');
+    let rotX = 18, rotY = -24, dragging = false, sx = 0, sy = 0;
+    cakeViewport.addEventListener('pointerdown', e => { dragging = true; sx = e.clientX; sy = e.clientY; });
+    addEventListener('pointermove', e => {
+      if (!dragging) return;
+      rotY += (e.clientX - sx) * 0.6; rotX = Math.max(-25, Math.min(45, rotX - (e.clientY - sy) * 0.4));
+      sx = e.clientX; sy = e.clientY;
+      cake3d.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+    });
+    addEventListener('pointerup', () => dragging = false);
+
+    function blowCandles() { document.querySelectorAll('#cake3d .flame').forEach(f => f.classList.add('out')); sfx.chime(); launchConfetti(); }
+    document.getElementById('blowBtn').addEventListener('click', blowCandles);
+    cakeViewport.addEventListener('click', () => { if (!dragging) blowCandles(); });
+    document.getElementById('relightBtn').addEventListener('click', () => document.querySelectorAll('#cake3d .flame').forEach(f => f.classList.remove('out')));
+
+    document.getElementById('letterSeal').addEventListener('click', function () { sfx.seal(); this.style.display = 'none'; document.getElementById('letterPaper').classList.add('open'); });
+
+    const cvs = document.getElementById('confettiCanvas'), cctx = cvs.getContext('2d');
+    function fit() { cvs.width = innerWidth; cvs.height = innerHeight; }
+    addEventListener('resize', fit); fit();
+    function launchConfetti() {
+      const cols = ['#d8b25e','#8f2d2d','#fcf8f2','#25d366'];
+      const ps = Array.from({length:110},()=>({x:cvs.width/2,y:cvs.height*0.45,vx:(Math.random()-0.5)*14,vy:(Math.random()-0.9)*14,s:Math.random()*7+4,c:cols[Math.floor(Math.random()*cols.length)],r:Math.random()*360,vr:(Math.random()-0.5)*10}));
+      (function loop(){
+        cctx.clearRect(0,0,cvs.width,cvs.height);
+        ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.34;p.r+=p.vr;cctx.save();cctx.translate(p.x,p.y);cctx.rotate(p.r*Math.PI/180);cctx.fillStyle=p.c;cctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.6);cctx.restore();});
+        if (ps.some(p=>p.y<cvs.height+30)) requestAnimationFrame(loop);
+      })();
+    }
+
+    showEp(0);
+  </script>
+</body>
+</html>
